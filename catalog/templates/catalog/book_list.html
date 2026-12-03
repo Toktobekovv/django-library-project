@@ -1,0 +1,90 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Каталог книг</title>
+    <link rel="stylesheet" href="{% static 'catalog/style.css' %}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <div>
+                <p class="eyebrow">Библиотека колледжа</p>
+                <h1>Книжный каталог</h1>
+                
+            </div>
+            <nav class="primary-nav" aria-label="Основная навигация">
+                <a href="{% url 'book_create' %}">Добавить книгу</a>
+                <a href="{% url 'loan_create' %}">Оформить выдачу</a>
+                <a href="{% url 'loan_list' %}">Книги на руках</a>
+            </nav>
+        </header>
+
+        <main>
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <p class="message {{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+    {% endif %}
+            <section class="catalog-toolbar" aria-label="Поиск по каталогу">
+                <form method="get" class="search-form">
+                    <label for="q">Найти книгу</label>
+                    <div class="search-controls">
+                        <input type="search" id="q" name="q" value="{{ query }}" placeholder="Название или автор">
+                        <button type="submit">Искать</button>
+                    </div>
+                </form>
+                {% if query %}
+                    <p class="search-note">Результаты поиска: <strong>{{ query }}</strong></p>
+                {% else %}
+                    <p class="search-note">Каталог библиотеки</p>
+                {% endif %}
+            </section>
+
+            <ul class="book-list">
+                {% for book in books %}
+                    <li class="book-row">
+                        <div class="cover-frame">
+                            {% if book.cover %}
+                                <img src="{{ book.cover.url }}" alt="Обложка книги {{ book.title }}">
+                            {% else %}
+                                <div class="cover-empty" aria-hidden="true"></div>
+                            {% endif %}
+                        </div>
+
+                        <div class="book-main">
+                            <div class="book-heading">
+                                <h2><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h2>
+                                {% if book.available_copies > 0 %}
+                                    <span class="availability available">Есть в библиотеке</span>
+                                {% else %}
+                                    <span class="availability unavailable">Все экземпляры выданы</span>
+                                {% endif %}
+                            </div>
+                            <p class="book-byline">{{ book.author }} <span>·</span> {{ book.year_published }}</p>
+                            {% if book.description %}
+                                <p class="book-description">{{ book.description|truncatewords:24 }}</p>
+                            {% endif %}
+                            <p class="copy-count">Доступно: <strong>{{ book.available_copies }}</strong> из {{ book.total_copies }}</p>
+
+                            <div class="book-actions">
+                                <a href="{% url 'book_update' book.pk %}">Редактировать</a>
+                                <form method="post" action="{% url 'book_delete' book.pk %}" onsubmit="return confirm('Удалить эту книгу?');">
+                                    {% csrf_token %}
+                                    <button class="button-delete" type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </div>
+                    </li>
+                {% empty %}
+                    <li class="empty-state">Книг пока нет. Добавь первую запись в каталог.</li>
+                {% endfor %}
+            </ul>
+        </main>
+    </div>
+</body>
+</html>

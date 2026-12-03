@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Добавить книгу</title>
+    <link rel="stylesheet" href="{% static 'catalog/style.css' %}">
+</head>
+<body>
+    <main class="page-shell form-page">
+        <a class="back-link" href="{% url 'book_list' %}">← В каталог</a>
+
+        <p class="eyebrow">Библиотека колледжа</p>
+        <h1>
+            {% if form.instance.pk %}
+                Редактировать книгу
+            {% else %}
+                Добавить книгу
+            {% endif %}
+        </h1>
+
+        <form method="post" enctype="multipart/form-data" class="form-panel">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Сохранить</button>
+        </form>
+    </main>
+</body>
+</html>

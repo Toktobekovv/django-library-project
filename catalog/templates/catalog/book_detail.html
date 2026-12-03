@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>{{ book.title }}</title>
+    <link rel="stylesheet" href="{% static 'catalog/style.css' %}">
+</head>
+<body>
+    <main class="page-shell book-detail">
+        <a class="back-link" href="{% url 'book_list' %}">← Вернуться в каталог</a>
+
+        <article class="detail-layout">
+            <div class="detail-cover">
+                {% if book.cover %}
+                    <img
+                        class="detail-cover-image"
+                        src="{{ book.cover.url }}"
+                        alt="Обложка книги {{ book.title }}"
+                    >
+                {% else %}
+                    <div class="cover-empty" aria-hidden="true"></div>
+                {% endif %}
+            </div>
+
+            <section class="detail-info">
+                <p class="eyebrow">Карточка книги</p>
+                <h1>{{ book.title }}</h1>
+                <p class="detail-byline">
+                    {{ book.author }} <span>·</span> {{ book.year_published }}
+                </p>
+                <p class="detail-availability">
+                    Доступно: <strong>{{ book.available_copies }}</strong>
+                    из {{ book.total_copies }}
+                </p>
+                <h2>Описание</h2>
+                <p class="detail-description">
+                    {{ book.description|default:"Описание не добавлено." }}
+                </p>
+            </section>
+        </article>
+    </main>
+</body>
+</html>

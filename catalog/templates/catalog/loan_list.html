@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Активные выдачи</title>
+    <link rel="stylesheet" href="{% static 'catalog/style.css' %}">
+</head>
+<body>
+    <main class="page-shell loan-page">
+        <a class="back-link" href="{% url 'book_list' %}">← В каталог</a>
+
+        <p class="eyebrow">Библиотека колледжа</p>
+        <h1>Книги на руках</h1>
+        <p class="intro">Активные выдачи, которые ещё не закрыты.</p>
+
+        <ul class="loan-list">
+            {% for loan in loans %}
+                <li class="loan-row">
+                    <div class="loan-info">
+                        <h2>{{ loan.book.title }}</h2>
+                        <p>Студент: <strong>{{ loan.student_name }}</strong></p>
+                        <p>Группа: <strong>{{ loan.student_group|default:"Не указана" }}</strong></p>
+                        <p>Номер студента: <strong>{{ loan.student_number|default:"Не указан" }}</strong></p>
+                        <p class="loan-date">Выдана: {{ loan.issued_at }}</p>
+                    </div>
+
+                    <form method="post"
+                          action="{% url 'loan_return' loan.pk %}"
+                          class="loan-return-form">
+                        {% csrf_token %}
+                        <button type="submit">Вернуть книгу</button>
+                    </form>
+                </li>
+            {% empty %}
+                <li class="empty-state">Сейчас нет выданных книг.</li>
+            {% endfor %}
+        </ul>14551`
+    </main>
+</body>
+</html>
